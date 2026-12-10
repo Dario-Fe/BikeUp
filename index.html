@@ -52,15 +52,16 @@
     [hidden] { display: none !important; }
 
     .app {
-      height: 100dvh;
-      min-height: 100dvh;
+      height: 100vh;
+      height: 100svh;   /* "small viewport": con barra browser visibile non sfora mai */
+      min-height: 0;
       display: grid;
       grid-template-rows: auto minmax(0, 1fr) auto;
-      gap: 10px;
+      gap: 8px;
       width: 100%;
       max-width: 560px;
       margin: 0 auto;
-      padding: calc(10px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom));
+      padding: calc(8px + env(safe-area-inset-top)) 16px calc(10px + env(safe-area-inset-bottom));
     }
 
     /* ---------- Header ---------- */
@@ -153,8 +154,8 @@
     .stage {
       display: flex;
       flex-direction: column;
-      justify-content: space-evenly;
-      gap: clamp(8px, 2.2vh, 18px);
+      justify-content: flex-start;
+      gap: clamp(12px, 2.4vh, 24px);
       min-height: 0;
       overflow: hidden;
     }
@@ -222,12 +223,18 @@
     }
 
     .timer-wrap {
+      /* Assorbe lo spazio verticale libero: i vuoti restano attorno al
+         cronometro invece che tra le righe informative. */
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
       text-align: center;
-      flex: none;
     }
 
     .timer {
-      font-size: clamp(78px, 25vw, 150px);
+      font-size: clamp(80px, min(29vw, 16vh), 150px);
       line-height: 0.9;
       font-weight: 800;
       letter-spacing: -0.05em;
@@ -441,12 +448,12 @@
     /* ---------- Compact ---------- */
     @media (max-width: 380px) {
       .brand { display: none; }
-      .timer { font-size: clamp(70px, 24vw, 110px); }
+      .timer { font-size: clamp(70px, min(28vw, 15vh), 120px); }
       .ctl-label { font-size: 9px; }
     }
 
     @media (max-height: 680px) {
-      .timer { font-size: clamp(64px, 20vh, 104px); }
+      .timer { font-size: clamp(64px, min(26vw, 19vh), 104px); }
       .phase-title { font-size: clamp(20px, 5.6vw, 28px); }
       .next { padding: 8px 12px; }
       .ctl { min-height: 56px; }
