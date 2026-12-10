@@ -1,0 +1,15 @@
+# Netlify: sito statico, nessuna build.
+[build]
+  publish = "."
+
+# Il browser deve poter verificare gli aggiornamenti del Service Worker.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+# I workout devono essere ricontrollati quando online (e in cache quando offline).
+[[headers]]
+  for = "/workouts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"

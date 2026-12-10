@@ -1,0 +1,14 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+.idea/
+.vscode/
+
+# Log e temporanei
+*.log
+npm-debug.log*
+
+# File locali di prova (workout caricati a mano, non parte del progetto)
+*.tmp

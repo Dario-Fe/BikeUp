@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="Coach vocale per sessioni di ciclismo indoor: timer anti-drift, cadenza e avvisi audio." />
+  <title>BikeUp · Indoor Coach</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: rgba(148, 163, 184, 0.10);
+      --surface-2: rgba(148, 163, 184, 0.16);
+      --line: rgba(148, 163, 184, 0.20);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --accent: #38bdf8;
+      --danger: #fb7185;
+      --ok: #34d399;
+      --ink: #04121f;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { height: 100%; }
+
+    body {
+      margin: 0;
+      min-height: 100%;
+      background-color: var(--bg);
+      background-image: radial-gradient(135% 65% at 50% -10%,
+        color-mix(in srgb, var(--accent) 20%, transparent), transparent 62%);
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      touch-action: manipulation;
+      overscroll-behavior: none;
+    }
+
+    [hidden] { display: none !important; }
+
+    .app {
+      height: 100dvh;
+      min-height: 100dvh;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: 10px;
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: calc(10px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom));
+    }
+
+    /* ---------- Header ---------- */
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--muted);
+      flex: none;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+      transition: background 0.3s ease;
+    }
+
+    .select-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .select-wrap::after {
+      content: "";
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      width: 7px;
+      height: 7px;
+      border-right: 2px solid var(--muted);
+      border-bottom: 2px solid var(--muted);
+      transform: translateY(-72%) rotate(45deg);
+      pointer-events: none;
+    }
+
+    #workoutSelect {
+      width: 100%;
+      appearance: none;
+      -webkit-appearance: none;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 12px 34px 12px 12px;
+      border-radius: 14px;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+
+    #workoutSelect:disabled { opacity: 0.55; }
+
+    .icon-btn {
+      flex: none;
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--text);
+      cursor: pointer;
+      padding: 0;
+      transition: background 0.2s ease, transform 0.12s ease, color 0.2s ease;
+    }
+
+    .icon-btn svg { width: 21px; height: 21px; }
+
+    .icon-btn:active { transform: scale(0.94); background: var(--surface-2); }
+
+    .icon-btn.active { color: var(--accent); border-color: var(--accent); }
+
+    /* ---------- Stage ---------- */
+    .stage {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-evenly;
+      gap: clamp(8px, 2.2vh, 18px);
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .session-track {
+      height: 4px;
+      border-radius: 99px;
+      background: var(--surface);
+      overflow: hidden;
+      flex: none;
+    }
+
+    .session-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: var(--accent);
+      transition: width 0.2s linear, background-color 0.4s ease;
+    }
+
+    .meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex: none;
+      min-height: 26px;
+    }
+
+    .step-badge {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 14%, transparent);
+      border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+      padding: 6px 10px;
+      border-radius: 99px;
+      white-space: nowrap;
+      transition: color 0.3s ease, background 0.3s ease, border-color 0.3s ease;
+    }
+
+    .total-left {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      color: var(--muted);
+      min-width: 0;
+    }
+
+    .total-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+
+    .total-value {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-wrap {
+      text-align: center;
+      flex: none;
+    }
+
+    .timer {
+      font-size: clamp(78px, 25vw, 150px);
+      line-height: 0.9;
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      text-shadow: 0 0 42px color-mix(in srgb, var(--accent) 32%, transparent);
+      transition: color 0.35s ease, opacity 0.2s ease, text-shadow 0.35s ease;
+    }
+
+    .timer-target {
+      margin-top: 10px;
+      min-height: 15px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    body[data-status="paused"] .timer {
+      color: var(--muted);
+      opacity: 0.65;
+      text-shadow: none;
+    }
+
+    body[data-status="completed"] .timer {
+      color: var(--ok);
+      text-shadow: 0 0 42px rgba(52, 211, 153, 0.35);
+    }
+
+    .step-track {
+      height: 10px;
+      border-radius: 99px;
+      background: var(--surface);
+      overflow: hidden;
+      flex: none;
+    }
+
+    .step-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: var(--accent);
+      transition: width 0.2s linear, background-color 0.35s ease;
+    }
+
+    body[data-status="paused"] .step-fill { background: #fbbf24; }
+
+    .phase {
+      text-align: center;
+      flex: none;
+      min-height: 0;
+    }
+
+    .phase-title {
+      margin: 0;
+      font-size: clamp(24px, 6.6vw, 34px);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.015em;
+      text-wrap: balance;
+    }
+
+    .phase-cue {
+      margin: 8px 0 0;
+      font-size: clamp(14px, 3.9vw, 17px);
+      line-height: 1.42;
+      color: var(--muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-wrap: balance;
+    }
+
+    .next {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: none;
+      padding: 10px 14px;
+      border-radius: 16px;
+      border: 1px dashed var(--line);
+      background: var(--surface);
+    }
+
+    .next-eyebrow {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+
+    .next-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .next-title {
+      font-size: 15px;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .next-meta {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ---------- Controls ---------- */
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1.7fr 1fr 1fr;
+      gap: 8px;
+      flex: none;
+    }
+
+    .ctl {
+      min-height: 62px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 4px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .ctl svg { width: 21px; height: 21px; }
+
+    .ctl:active { transform: scale(0.96); background: var(--surface-2); }
+
+    .ctl:disabled { opacity: 0.35; pointer-events: none; }
+
+    .ctl-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .ctl-primary {
+      background: var(--accent);
+      border-color: transparent;
+      color: var(--ink);
+      box-shadow: 0 10px 30px color-mix(in srgb, var(--accent) 32%, transparent);
+    }
+
+    .ctl-primary .ctl-label {
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+    }
+
+    .ctl-primary:active { background: var(--accent); }
+
+    .ico-pause { display: none; }
+
+    body[data-status="running"] .ico-play { display: none; }
+    body[data-status="running"] .ico-pause { display: block; }
+
+    .ctl.armed {
+      border-color: var(--danger);
+      background: color-mix(in srgb, var(--danger) 18%, transparent);
+    }
+
+    .ctl.armed .ctl-label { color: var(--danger); }
+
+    /* ---------- Toast ---------- */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(92px + env(safe-area-inset-bottom));
+      transform: translate(-50%, 12px);
+      max-width: min(92vw, 420px);
+      padding: 11px 16px;
+      border-radius: 14px;
+      background: #0b1220;
+      border: 1px solid var(--line);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.35;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 30;
+    }
+
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .toast.error { border-color: color-mix(in srgb, var(--danger) 60%, transparent); }
+    .toast.ok { border-color: color-mix(in srgb, var(--ok) 55%, transparent); }
+
+    /* ---------- Compact ---------- */
+    @media (max-width: 380px) {
+      .brand { display: none; }
+      .timer { font-size: clamp(70px, 24vw, 110px); }
+      .ctl-label { font-size: 9px; }
+    }
+
+    @media (max-height: 680px) {
+      .timer { font-size: clamp(64px, 20vh, 104px); }
+      .phase-title { font-size: clamp(20px, 5.6vw, 28px); }
+      .next { padding: 8px 12px; }
+      .ctl { min-height: 56px; }
+    }
+
+    @media (max-height: 560px) {
+      .timer-target { display: none; }
+      .next { display: none; }
+      .phase-cue { -webkit-line-clamp: 2; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body data-status="idle">
+  <div class="app">
+    <header class="topbar">
+      <div class="brand" aria-hidden="true">
+        <span class="brand-dot"></span>
+        <span class="brand-name">BikeUp</span>
+      </div>
+
+      <div class="select-wrap">
+        <select id="workoutSelect" disabled aria-label="Scegli allenamento">
+          <option>Caricamento…</option>
+        </select>
+      </div>
+
+      <button id="testAudio" class="icon-btn" type="button" aria-label="Test audio" title="Test audio">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9.5v5a1 1 0 0 0 1 1h3l4.2 3.2a.6.6 0 0 0 1-.5V5.8a.6.6 0 0 0-1-.5L8 8.5H5a1 1 0 0 0-1 1Z" fill="currentColor" />
+          <path d="M16.5 8.8a4.5 4.5 0 0 1 0 6.4M19 6.3a8 8 0 0 1 0 11.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" />
+        </svg>
+      </button>
+
+      <label class="icon-btn" for="fileInput" role="button" tabindex="0" aria-label="Carica un workout .md" title="Carica un workout .md">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 16V4m0 0-4 4m4-4 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+          <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" />
+        </svg>
+      </label>
+      <input id="fileInput" type="file" accept=".md,.markdown,text/markdown,text/plain" hidden />
+    </header>
+
+    <main class="stage">
+      <div class="session-track" aria-hidden="true">
+        <div class="session-fill" id="sessionProgress"></div>
+      </div>
+
+      <div class="meta">
+        <span class="step-badge" id="stepBadge">Step 1 / 1</span>
+        <span class="total-left">
+          <span class="total-label">Rimanente</span>
+          <span class="total-value" id="totalRemaining">00:00</span>
+        </span>
+      </div>
+
+      <div class="timer-wrap">
+        <div class="timer" id="timer" role="timer" aria-live="off">00:00</div>
+        <div class="timer-target" id="cadenceTarget"></div>
+      </div>
+
+      <div class="step-track" aria-hidden="true">
+        <div class="step-fill" id="stepProgress"></div>
+      </div>
+
+      <section class="phase">
+        <h1 class="phase-title" id="stepTitle">Caricamento…</h1>
+        <p class="phase-cue" id="stepCue">Recupero i piani di allenamento.</p>
+      </section>
+
+      <section class="next" id="nextCard" aria-label="Prossimo step">
+        <span class="next-eyebrow">Prossimo step</span>
+        <div class="next-row">
+          <strong class="next-title" id="nextTitle">—</strong>
+          <span class="next-meta" id="nextMeta"></span>
+        </div>
+      </section>
+    </main>
+
+    <footer class="controls">
+      <button id="prevBtn" class="ctl" type="button" aria-label="Step precedente">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 5.5v13M19 5.5v13l-9.5-6.5L19 5.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+        </svg>
+        <span class="ctl-label">Prev</span>
+      </button>
+
+      <button id="playBtn" class="ctl ctl-primary" type="button" aria-label="Avvia allenamento">
+        <svg class="ico-play" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8 5.2v13.6L19 12 8 5.2Z" fill="currentColor" />
+        </svg>
+        <svg class="ico-pause" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="6.5" y="5" width="4.2" height="14" rx="1.4" fill="currentColor" />
+          <rect x="13.3" y="5" width="4.2" height="14" rx="1.4" fill="currentColor" />
+        </svg>
+        <span class="ctl-label" id="playLabel">Avvia</span>
+      </button>
+
+      <button id="nextBtn" class="ctl" type="button" aria-label="Step successivo">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M18 5.5v13M5 5.5v13l9.5-6.5L5 5.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+        </svg>
+        <span class="ctl-label">Next</span>
+      </button>
+
+      <button id="resetBtn" class="ctl" type="button" aria-label="Azzera sessione">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4.5 11.5a7.8 7.8 0 1 1 2.6 5.9" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" />
+          <path d="M4.5 5.5v6h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+        </svg>
+        <span class="ctl-label" id="resetLabel">Reset</span>
+      </button>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <p style="padding:24px;text-align:center;color:#f1f5f9">
+      BikeUp richiede JavaScript per il cronometro e la sintesi vocale.
+    </p>
+  </noscript>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ==================== PARSER START ==================== */
+
+      function parseDuration(value) {
+        const text = String(value == null ? '' : value).trim();
+        if (!text) return null;
+
+        const clock = /^(\d{1,3}):(\d{1,2})(?::(\d{1,2}))?$/.exec(text);
+        if (clock) {
+          if (clock[3] === undefined) {
+            const minutes = Number(clock[1]);
+            const seconds = Number(clock[2]);
+            if (seconds > 59) return null;
+            const total = minutes * 60 + seconds;
+            return total > 0 ? total : null;
+          }
+          const hours = Number(clock[1]);
+          const minutes = Number(clock[2]);
+          const seconds = Number(clock[3]);
+          if (minutes > 59 || seconds > 59) return null;
+          const total = hours * 3600 + minutes * 60 + seconds;
+          return total > 0 ? total : null;
+        }
+
+        const flat = /^(\d{1,4})$/.exec(text);
+        if (flat) {
+          const seconds = Number(flat[1]);
+          return seconds > 0 ? seconds : null;
+        }
+
+        return null;
+      }
+
+      function parseWorkout(raw) {
+        const source = String(raw == null ? '' : raw)
+          .replace(/^\uFEFF/, '')
+          .replace(/\r\n?/g, '\n');
+
+        const root = { items: [], repeat: 1 };
+        const stack = [root];
+        let title = '';
+
+        for (const rawLine of source.split('\n')) {
+          // Tollera il markdown "escapato" (es. \# Titolo, \- 08:00 | ...).
+          const line = rawLine.trim().replace(/^\\(?=[#*+>-])/, '');
+          if (!line) continue;
+          if (line.startsWith('//') || line.startsWith('<!--') || line.startsWith('>')) continue;
+
+          const heading = /^(#{1,6})\s*(.*)$/.exec(line);
+          if (heading) {
+            const level = heading[1].length;
+            const body = heading[2].trim();
+
+            if (level === 1) {
+              if (!title) title = body;
+              continue;
+            }
+
+            const open = /^x\s*(\d+)$/i.exec(body);
+            if (open) {
+              const repeat = Math.max(1, Math.min(99, parseInt(open[1], 10) || 1));
+              const block = { items: [], repeat: repeat };
+              stack[stack.length - 1].items.push(block);
+              stack.push(block);
+              continue;
+            }
+
+            if (/^end$/i.test(body)) {
+              if (stack.length > 1) stack.pop();
+              continue;
+            }
+
+            continue; // altre direttive ## ignorate
+          }
+
+          const item = /^[-*+]\s+(.+)$/.exec(line);
+          if (!item) continue;
+
+          const parts = item[1].split('|').map(function (part) { return part.trim(); });
+          const durationSec = parseDuration(parts[0]);
+          if (!durationSec) continue;
+
+          stack[stack.length - 1].items.push({
+            durationSec: durationSec,
+            title: parts[1] || 'Blocco',
+            cue: parts.slice(2).join(' | ').trim()
+          });
+        }
+
+        const steps = [];
+        expandItems(root.items, [], steps);
+
+        const totalSec = steps.reduce(function (sum, step) { return sum + step.durationSec; }, 0);
+
+        return {
+          title: title || 'Allenamento',
+          steps: steps,
+          totalSec: totalSec
+        };
+      }
+
+      function expandItems(items, counters, out) {
+        for (const item of items) {
+          if (item && Array.isArray(item.items)) {
+            const repeat = Math.max(1, item.repeat || 1);
+            for (let i = 0; i < repeat; i++) {
+              expandItems(item.items, counters.concat([{ index: i + 1, total: repeat }]), out);
+            }
+          } else if (item) {
+            const suffix = counters
+              .filter(function (counter) { return counter.total > 1; })
+              .map(function (counter) { return ' (' + counter.index + '/' + counter.total + ')'; })
+              .join('');
+
+            out.push({
+              durationSec: item.durationSec,
+              title: item.title + suffix,
+              cue: item.cue
+            });
+          }
+        }
+      }
+
+      /* ==================== PARSER END ==================== */
+
+      /* ---------------- Utilities ---------------- */
+
+      const pad2 = function (n) { return String(n).padStart(2, '0'); };
+
+      function fmtClock(ms) {
+        const total = Math.max(0, Math.ceil(ms / 1000));
+        return pad2(Math.floor(total / 60)) + ':' + pad2(total % 60);
+      }
+
+      function fmtLong(ms) {
+        const total = Math.max(0, Math.ceil(ms / 1000));
+        const hours = Math.floor(total / 3600);
+        const minutes = Math.floor((total % 3600) / 60);
+        const seconds = total % 60;
+        return hours > 0
+          ? hours + ':' + pad2(minutes) + ':' + pad2(seconds)
+          : pad2(minutes) + ':' + pad2(seconds);
+      }
+
+      function clamp(value, min, max) {
+        return Math.min(max, Math.max(min, value));
+      }
+
+      const $ = function (id) { return document.getElementById(id); };
+
+      const dom = {
+        select: $('workoutSelect'),
+        testAudio: $('testAudio'),
+        fileInput: $('fileInput'),
+        badge: $('stepBadge'),
+        total: $('totalRemaining'),
+        timer: $('timer'),
+        cadence: $('cadenceTarget'),
+        stepFill: $('stepProgress'),
+        sessionFill: $('sessionProgress'),
+        title: $('stepTitle'),
+        cue: $('stepCue'),
+        nextCard: $('nextCard'),
+        nextTitle: $('nextTitle'),
+        nextMeta: $('nextMeta'),
+        play: $('playBtn'),
+        playLabel: $('playLabel'),
+        prev: $('prevBtn'),
+        next: $('nextBtn'),
+        reset: $('resetBtn'),
+        resetLabel: $('resetLabel'),
+        toast: $('toast')
+      };
+
+      /* ---------------- Toast ---------------- */
+
+      let toastTimer = 0;
+
+      function toast(message, kind) {
+        dom.toast.textContent = message;
+        dom.toast.className = 'toast show' + (kind ? ' ' + kind : '');
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(function () {
+          dom.toast.className = 'toast';
+        }, 3400);
+      }
+
+      /* ---------------- Audio (beep) ---------------- */
+
+      const AudioEngine = (function () {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        let context = null;
+        let unlocked = false;
+
+        function ensureContext() {
+          if (!AudioContextClass) return null;
+          if (!context) {
+            try { context = new AudioContextClass(); } catch (error) { context = null; }
+          }
+          return context;
+        }
+
+        function unlock() {
+          const ctx = ensureContext();
+          if (ctx && ctx.state !== 'running') {
+            ctx.resume().catch(function () {});
+          }
+          if (window.speechSynthesis) {
+            try { window.speechSynthesis.resume(); } catch (error) {}
+          }
+          unlocked = true;
+          return !!ctx;
+        }
+
+        function beep(frequency, duration, delay) {
+          const ctx = ensureContext();
+          if (!ctx) return;
+          if (ctx.state !== 'running') ctx.resume().catch(function () {});
+
+          const freq = frequency || 880;
+          const length = duration || 0.12;
+          const start = ctx.currentTime + (delay || 0);
+
+          try {
+            const oscillator = ctx.createOscillator();
+            const gain = ctx.createGain();
+            oscillator.type = 'triangle';
+            oscillator.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.0001, start);
+            gain.gain.exponentialRampToValueAtTime(0.22, start + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
+            oscillator.connect(gain);
+            gain.connect(ctx.destination);
+            oscillator.start(start);
+            oscillator.stop(start + length + 0.03);
+          } catch (error) {}
+        }
+
+        return {
+          unlock: unlock,
+          beep: beep,
+          get unlocked() { return unlocked; }
+        };
+      })();
+
+      /* ---------------- Speech synthesis ---------------- */
+
+      const Speech = (function () {
+        const synth = window.speechSynthesis || null;
+        let voices = [];
+        let italianVoice = null;
+        let pending = 0;
+
+        function normalizeLang(lang) {
+          return String(lang || '').replace('_', '-').toLowerCase();
+        }
+
+        function refreshVoices() {
+          if (!synth) return;
+          try {
+            voices = synth.getVoices() || [];
+          } catch (error) {
+            voices = [];
+          }
+
+          const italians = voices.filter(function (voice) {
+            return normalizeLang(voice.lang).startsWith('it');
+          });
+
+          italianVoice =
+            italians.find(function (voice) { return normalizeLang(voice.lang) === 'it-it'; }) ||
+            italians[0] ||
+            null;
+        }
+
+        function cancel() {
+          window.clearTimeout(pending);
+          if (!synth) return;
+          try { synth.cancel(); } catch (error) {}
+        }
+
+        function speak(text, immediate) {
+          if (!synth || !text) return;
+          window.clearTimeout(pending);
+
+          try {
+            synth.cancel();
+            synth.resume();
+          } catch (error) {}
+
+          const run = function () {
+            try {
+              const utterance = new SpeechSynthesisUtterance(text);
+              utterance.lang = 'it-IT';
+              utterance.rate = 1.05;
+              utterance.pitch = 1;
+              if (italianVoice) utterance.voice = italianVoice;
+              synth.speak(utterance);
+            } catch (error) {}
+          };
+
+          if (immediate) run();
+          else pending = window.setTimeout(run, 70);
+        }
+
+        if (synth) {
+          refreshVoices();
+          try {
+            synth.addEventListener('voiceschanged', refreshVoices);
+          } catch (error) {
+            synth.onvoiceschanged = refreshVoices;
+          }
+        }
+
+        return {
+          speak: speak,
+          cancel: cancel,
+          refresh: refreshVoices,
+          get supported() { return !!synth; },
+          get hasItalian() { return !!italianVoice; },
+          get voiceCount() { return voices.length; }
+        };
+      })();
+
+      /* ---------------- Screen wake lock ---------------- */
+
+      const WakeLock = (function () {
+        let sentinel = null;
+
+        async function acquire() {
+          if (!('wakeLock' in navigator)) return;
+          if (document.visibilityState !== 'visible') return;
+          if (sentinel) return;
+
+          try {
+            sentinel = await navigator.wakeLock.request('screen');
+            sentinel.addEventListener('release', function () {
+              sentinel = null;
+            });
+          } catch (error) {
+            sentinel = null;
+          }
+        }
+
+        function release() {
+          if (!sentinel) return;
+          try { sentinel.release(); } catch (error) {}
+          sentinel = null;
+        }
+
+        return { acquire: acquire, release: release };
+      })();
+
+      /* ---------------- Session state ---------------- */
+
+      const STORAGE_KEY = 'bikeup.workout.v1';
+
+      const session = {
+        steps: [],
+        offsets: [],
+        totalMs: 0,
+        index: 0,
+        status: 'idle', // idle | running | paused | completed
+        baseMs: 0,
+        runStartedAt: 0,
+        lastBeep: null,
+        halfDone: false,
+        pausedAt: 0,
+        title: '',
+        workoutId: ''
+      };
+
+      function currentStep() {
+        return session.steps[session.index] || null;
+      }
+
+      function stepDurationMs(index) {
+        const step = session.steps[index];
+        return step ? step.durationSec * 1000 : 0;
+      }
+
+      function getElapsed() {
+        return session.status === 'running'
+          ? session.baseMs + (performance.now() - session.runStartedAt)
+          : session.baseMs;
+      }
+
+      function accentFor(step, index) {
+        const text = (step.title + ' ' + step.cue).toLowerCase();
+        if (/(defatic|scarico|recuper|riposo|pausa|mobil|rifiat)/.test(text)) return '#34d399';
+        if (/(riscald|warm)/.test(text)) return '#38bdf8';
+        if (/(sprint|scatto|picco|massim|soglia|in piedi|fuori sella)/.test(text)) return '#fb923c';
+        const palette = ['#38bdf8', '#a78bfa', '#f472b6', '#fbbf24', '#34d399', '#fb7185'];
+        return palette[index % palette.length];
+      }
+
+      function cadenceOf(step) {
+        if (!step) return '';
+        const match = /(\d{2,3})\s*(?:[-\u2013]\s*(\d{1,3}))?\s*RPM/i.exec(step.cue + ' ' + step.title);
+        if (!match) return '';
+        return match[2] ? match[1] + '\u2013' + match[2] + ' RPM' : match[1] + ' RPM';
+      }
+
+      /* ---------------- Rendering ---------------- */
+
+      function updateDynamic(elapsed) {
+        const step = currentStep();
+        if (!step) return;
+
+        if (session.status === 'completed') {
+          dom.timer.textContent = '00:00';
+          dom.stepFill.style.width = '100%';
+          dom.sessionFill.style.width = '100%';
+          dom.total.textContent = '00:00';
+          return;
+        }
+
+        const durationMs = stepDurationMs(session.index);
+        const start = session.offsets[session.index];
+        const inStep = clamp(elapsed - start, 0, durationMs);
+        const remainingStep = Math.max(0, start + durationMs - elapsed);
+
+        dom.timer.textContent = fmtClock(remainingStep);
+        dom.stepFill.style.width = ((inStep / durationMs) * 100).toFixed(2) + '%';
+        dom.sessionFill.style.width = ((elapsed / session.totalMs) * 100).toFixed(2) + '%';
+        dom.total.textContent = fmtLong(session.totalMs - elapsed);
+      }
+
+      function render() {
+        const totalSteps = session.steps.length;
+        const step = currentStep();
+        const completed = session.status === 'completed';
+        const accent = completed ? '#34d399' : (step ? accentFor(step, session.index) : '#38bdf8');
+
+        document.body.dataset.status = session.status;
+        document.documentElement.style.setProperty('--accent', accent);
+
+        const labels = { idle: 'Avvia', running: 'Pausa', paused: 'Riprendi', completed: 'Ripeti' };
+        dom.playLabel.textContent = labels[session.status] || 'Avvia';
+        dom.play.setAttribute(
+          'aria-label',
+          session.status === 'running' ? 'Metti in pausa' : dom.playLabel.textContent
+        );
+
+        dom.play.disabled = totalSteps === 0;
+        dom.prev.disabled = totalSteps === 0;
+        dom.next.disabled = totalSteps === 0;
+        dom.reset.disabled = totalSteps === 0;
+
+        if (!step) {
+          dom.badge.textContent = 'Nessun piano';
+          dom.title.textContent = 'Carica un allenamento';
+          dom.cue.textContent = 'Scegli un piano dal menu oppure carica un file .md.';
+          dom.cadence.textContent = '';
+          dom.timer.textContent = '00:00';
+          dom.total.textContent = '00:00';
+          dom.stepFill.style.width = '0%';
+          dom.sessionFill.style.width = '0%';
+          dom.nextTitle.textContent = '\u2014';
+          dom.nextMeta.textContent = '';
+          return;
+        }
+
+        dom.badge.textContent = 'Step ' + (session.index + 1) + ' / ' + totalSteps;
+        dom.title.textContent = completed ? 'Allenamento completato' : step.title;
+        dom.cue.textContent = completed ? 'Ottimo lavoro. Recupera e idrata.' : (step.cue || '\u2014');
+
+        const cadence = completed ? '' : cadenceOf(step);
+        dom.cadence.textContent = cadence ? 'Cadenza ' + cadence : '';
+
+        if (completed) {
+          dom.nextCard.hidden = true;
+        } else {
+          dom.nextCard.hidden = false;
+          const nextStep = session.steps[session.index + 1];
+          if (nextStep) {
+            const nextCadence = cadenceOf(nextStep);
+            dom.nextTitle.textContent = nextStep.title;
+            dom.nextMeta.textContent = fmtClock(nextStep.durationSec * 1000) +
+              (nextCadence ? ' \u00b7 ' + nextCadence : '');
+          } else {
+            dom.nextTitle.textContent = 'Fine sessione';
+            dom.nextMeta.textContent = 'Ultimo step';
+          }
+        }
+
+        updateDynamic(getElapsed());
+      }
+
+      /* ---------------- Playback ---------------- */
+
+      function announceStep(immediate) {
+        const step = currentStep();
+        if (!step) return;
+        const text = step.cue ? step.title + '. ' + step.cue : step.title;
+        Speech.speak(text, immediate);
+      }
+
+      function applyWorkout(workout, meta) {
+        window.clearTimeout(resetTimer);
+        dom.reset.classList.remove('armed');
+        dom.resetLabel.textContent = 'Reset';
+
+        Speech.cancel();
+
+        session.steps = workout.steps.slice();
+        session.offsets = [];
+        session.totalMs = 0;
+        session.index = 0;
+        session.status = 'idle';
+        session.baseMs = 0;
+        session.runStartedAt = 0;
+        session.lastBeep = null;
+        session.halfDone = false;
+        session.pausedAt = 0;
+        session.title = workout.title || (meta && meta.title) || 'Allenamento';
+        session.workoutId = (meta && meta.id) || '';
+
+        let offset = 0;
+        session.steps.forEach(function (step) {
+          session.offsets.push(offset);
+          offset += step.durationSec * 1000;
+        });
+        session.totalMs = offset;
+
+        document.title = session.title + ' \u00b7 BikeUp';
+        render();
+
+        if (!session.steps.length) {
+          toast('Il file non contiene step validi (formato: - MM:SS | Titolo | Istruzione).', 'error');
+        }
+      }
+
+      function play() {
+        if (!session.steps.length) {
+          toast('Nessun allenamento caricato.', 'error');
+          return;
+        }
+
+        AudioEngine.unlock();
+
+        if (session.status === 'running') {
+          pause();
+          return;
+        }
+
+        if (session.status === 'completed') {
+          resetSession();
+          session.status = 'running';
+          session.runStartedAt = performance.now();
+          announceStep(true);
+          WakeLock.acquire();
+          render();
+          return;
+        }
+
+        if (session.status === 'paused') {
+          const silentFor = Date.now() - session.pausedAt;
+          session.status = 'running';
+          session.runStartedAt = performance.now();
+          if (silentFor > 20000) {
+            const step = currentStep();
+            if (step) Speech.speak('Riprendiamo. ' + step.title, true);
+          }
+          WakeLock.acquire();
+          render();
+          return;
+        }
+
+        session.status = 'running';
+        session.runStartedAt = performance.now();
+        announceStep(true);
+        WakeLock.acquire();
+        render();
+      }
+
+      function pause() {
+        if (session.status !== 'running') return;
+        session.baseMs = getElapsed();
+        session.status = 'paused';
+        session.pausedAt = Date.now();
+        WakeLock.release();
+        render();
+      }
+
+      function jumpTo(index, options) {
+        if (!session.steps.length) return;
+        const opts = options || {};
+        const target = clamp(index, 0, session.steps.length - 1);
+
+        session.index = target;
+        session.baseMs = session.offsets[target];
+        session.runStartedAt = performance.now();
+        session.lastBeep = null;
+        session.halfDone = false;
+
+        if (session.status === 'completed') session.status = 'paused';
+
+        if (opts.announce !== false && session.status !== 'idle') {
+          announceStep(true);
+        }
+
+        render();
+      }
+
+      function goPrev() {
+        if (!session.steps.length) return;
+        const elapsedInStep = getElapsed() - session.offsets[session.index];
+
+        if (elapsedInStep > 3000 || session.index === 0) {
+          jumpTo(session.index, { announce: session.status !== 'idle' });
+        } else {
+          jumpTo(session.index - 1, { announce: session.status !== 'idle' });
+        }
+      }
+
+      function goNext() {
+        if (!session.steps.length) return;
+
+        if (session.index >= session.steps.length - 1) {
+          if (session.status === 'idle') {
+            toast('Sei già sull\u2019ultimo step.');
+            return;
+          }
+          completeSession();
+          return;
+        }
+
+        jumpTo(session.index + 1, { announce: session.status !== 'idle' });
+      }
+
+      function completeSession() {
+        if (!session.steps.length) return;
+
+        session.index = session.steps.length - 1;
+        session.baseMs = session.totalMs;
+        session.status = 'completed';
+        session.lastBeep = null;
+        WakeLock.release();
+        Speech.speak('Allenamento completato. Ottimo lavoro.', true);
+        render();
+      }
+
+      function resetSession() {
+        session.status = 'idle';
+        session.baseMs = 0;
+        session.index = 0;
+        session.lastBeep = null;
+        session.halfDone = false;
+        session.pausedAt = 0;
+        WakeLock.release();
+        Speech.cancel();
+
+        render();
+      }
+
+      /* ---------------- Anti-drift tick ---------------- */
+
+      function tick() {
+        if (session.status !== 'running') return;
+
+        const elapsed = getElapsed();
+
+        if (elapsed >= session.totalMs) {
+          completeSession();
+          return;
+        }
+
+        let changed = false;
+        while (
+          session.index < session.steps.length - 1 &&
+          elapsed >= session.offsets[session.index] + stepDurationMs(session.index)
+        ) {
+          session.index++;
+          changed = true;
+        }
+
+        if (changed) {
+          session.lastBeep = null;
+          session.halfDone = false;
+          announceStep();
+          render();
+          return;
+        }
+
+        const step = currentStep();
+        if (!step) return;
+
+        const remaining = session.offsets[session.index] + stepDurationMs(session.index) - elapsed;
+        const secondsLeft = Math.ceil(remaining / 1000);
+
+        if (secondsLeft >= 1 && secondsLeft <= 3 && secondsLeft !== session.lastBeep) {
+          session.lastBeep = secondsLeft;
+          AudioEngine.beep(secondsLeft === 1 ? 1244 : 880, secondsLeft === 1 ? 0.16 : 0.12);
+        }
+
+        if (!session.halfDone && step.durationSec >= 120) {
+          const inStep = elapsed - session.offsets[session.index];
+          if (inStep >= stepDurationMs(session.index) / 2) {
+            session.halfDone = true;
+            Speech.speak('Metà blocco, ' + step.title);
+          }
+        }
+
+        updateDynamic(elapsed);
+      }
+
+      /* ---------------- Audio test ---------------- */
+
+      function testAudio() {
+        AudioEngine.unlock();
+        AudioEngine.beep(880, 0.12);
+        window.setTimeout(function () { AudioEngine.beep(1244, 0.16); }, 280);
+        Speech.speak('Test audio. Cadenza novanta giri al minuto.', true);
+
+        dom.testAudio.classList.add('active');
+        window.setTimeout(function () { dom.testAudio.classList.remove('active'); }, 700);
+
+        if (!Speech.supported) {
+          toast('Sintesi vocale non supportata da questo browser.', 'error');
+        } else if (!Speech.hasItalian && Speech.voiceCount > 0) {
+          toast('Nessuna voce it-IT installata: il testo sarà letto dalla voce di sistema.', 'error');
+        } else {
+          toast('Test audio inviato: beep + voce.', 'ok');
+        }
+      }
+
+      /* ---------------- Workout loading ---------------- */
+
+      async function loadWorkout(item) {
+        try {
+          const response = await fetch(item.file, { cache: 'no-cache' });
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          const text = await response.text();
+          const workout = parseWorkout(text);
+          if (!workout.steps.length) throw new Error('Nessuno step valido');
+
+          applyWorkout(workout, item);
+
+          try { localStorage.setItem(STORAGE_KEY, item.id); } catch (error) {}
+        } catch (error) {
+          if (session.workoutId) dom.select.value = session.workoutId;
+          toast('Impossibile caricare "' + (item.title || item.id) + '".', 'error');
+        }
+      }
+
+      function onSelectChange() {
+        const value = dom.select.value;
+        if (value === '__local') return;
+
+        const option = dom.select.options[dom.select.selectedIndex];
+        if (!option) return;
+
+        const file = option.dataset.file;
+        if (!file) return;
+
+        loadWorkout({
+          id: option.value,
+          title: option.textContent,
+          file: file
+        });
+      }
+
+      async function onLocalFile() {
+        const file = dom.fileInput.files && dom.fileInput.files[0];
+        if (!file) return;
+
+        try {
+          const text = await file.text();
+          const workout = parseWorkout(text);
+          applyWorkout(workout, { id: '__local', title: workout.title });
+          addLocalOption(workout.title);
+          toast('Caricato: ' + workout.title, 'ok');
+        } catch (error) {
+          toast('File non leggibile o formato non valido.', 'error');
+        }
+
+        dom.fileInput.value = '';
+      }
+
+      function addLocalOption(title) {
+        const previous = dom.select.querySelector('option[value="__local"]');
+        if (previous) previous.remove();
+
+        const option = document.createElement('option');
+        option.value = '__local';
+        option.textContent = '\ud83d\udcc4 ' + title;
+        dom.select.prepend(option);
+        dom.select.value = '__local';
+      }
+
+      async function boot() {
+        let list = [];
+
+        try {
+          const response = await fetch('workouts/index.json', { cache: 'no-cache' });
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          list = await response.json();
+          if (!Array.isArray(list) || !list.length) throw new Error('Indice vuoto');
+        } catch (error) {
+          dom.select.innerHTML = '<option>Nessun piano disponibile</option>';
+          dom.select.disabled = true;
+          toast('Elenco piani non disponibile: carica un file .md con l\u2019icona in alto.', 'error');
+          render();
+          return;
+        }
+
+        dom.select.innerHTML = '';
+        list.forEach(function (item) {
+          const option = document.createElement('option');
+          option.value = item.id;
+          option.textContent = item.title || item.id;
+          option.dataset.file = item.file;
+          dom.select.append(option);
+        });
+        dom.select.disabled = false;
+
+        let savedId = null;
+        try { savedId = localStorage.getItem(STORAGE_KEY); } catch (error) {}
+
+        const chosen = list.find(function (item) { return item.id === savedId; }) || list[0];
+        dom.select.value = chosen.id;
+        await loadWorkout(chosen);
+      }
+
+      /* ---------------- Reset (doppio tap) ---------------- */
+
+      let resetTimer = 0;
+
+      function handleReset() {
+        if (!session.steps.length) return;
+
+        if (dom.reset.classList.contains('armed')) {
+          window.clearTimeout(resetTimer);
+          dom.reset.classList.remove('armed');
+          dom.resetLabel.textContent = 'Reset';
+          resetSession();
+          toast('Sessione azzerata.', 'ok');
+          return;
+        }
+
+        dom.reset.classList.add('armed');
+        dom.resetLabel.textContent = 'Sicuro?';
+        resetTimer = window.setTimeout(function () {
+          dom.reset.classList.remove('armed');
+          dom.resetLabel.textContent = 'Reset';
+        }, 3000);
+      }
+
+      /* ---------------- Events ---------------- */
+
+      dom.play.addEventListener('click', play);
+      dom.prev.addEventListener('click', goPrev);
+      dom.next.addEventListener('click', goNext);
+      dom.reset.addEventListener('click', handleReset);
+      dom.testAudio.addEventListener('click', testAudio);
+      dom.select.addEventListener('change', onSelectChange);
+      dom.fileInput.addEventListener('change', onLocalFile);
+
+      document.addEventListener('pointerdown', function () {
+        AudioEngine.unlock();
+      }, { once: true, passive: true });
+
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible' && session.status === 'running') {
+          WakeLock.acquire();
+          tick();
+        }
+      });
+
+      window.addEventListener('pagehide', function () {
+        WakeLock.release();
+      });
+
+      window.addEventListener('pageshow', function () {
+        if (session.status === 'running') {
+          WakeLock.acquire();
+          tick();
+        }
+      });
+
+      document.addEventListener('keydown', function (event) {
+        const tag = event.target && event.target.tagName;
+        if (tag === 'SELECT' || tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+        if (event.code === 'Space') {
+          event.preventDefault();
+          play();
+        } else if (event.code === 'ArrowRight') {
+          event.preventDefault();
+          goNext();
+        } else if (event.code === 'ArrowLeft') {
+          event.preventDefault();
+          goPrev();
+        }
+      });
+
+      /* ---------------- Boot ---------------- */
+
+      setInterval(tick, 200);
+      render();
+      boot();
+
+      if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('sw.js').catch(function () {});
+        });
+      }
+
+      if (typeof window !== 'undefined') {
+        window.__bikeup = { parseWorkout: parseWorkout, parseDuration: parseDuration };
+      }
+    })();
+  </script>
+</body>
+</html>
