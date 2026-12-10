@@ -579,6 +579,19 @@
 
       /* ==================== PARSER START ==================== */
 
+      // Limiti di sicurezza: un file piccolo (o un .md caricato dall'utente) non
+      // deve poter generare una sessione enorme o testi senza fine.
+      // I blocchi ## xN annidati moltiplicano gli step, quindi il budget va
+      // applicato durante l'espansione, non alla fine.
+      const MAX_STEPS = 800;
+      const MAX_TITLE_CHARS = 80;
+      const MAX_CUE_CHARS = 300;
+
+      function trimText(value, limit) {
+        const text = String(value == null ? '' : value).trim();
+        return text.length > limit ? text.slice(0, limit - 1).trimEnd() + '\u2026' : text;
+      }
+
       function parseDuration(value) {
         const text = String(value == null ? '' : value).trim();
         if (!text) return null;
@@ -660,29 +673,42 @@
 
           stack[stack.length - 1].items.push({
             durationSec: durationSec,
-            title: parts[1] || 'Blocco',
-            cue: parts.slice(2).join(' | ').trim()
+            title: trimText(parts[1] || 'Blocco', MAX_TITLE_CHARS),
+            cue: trimText(parts.slice(2).join(' | '), MAX_CUE_CHARS)
           });
         }
 
         const steps = [];
-        expandItems(root.items, [], steps);
+        const budget = { steps: MAX_STEPS, truncated: false };
+        expandItems(root.items, [], steps, budget);
 
         const totalSec = steps.reduce(function (sum, step) { return sum + step.durationSec; }, 0);
 
         return {
-          title: title || 'Allenamento',
+          title: trimText(title || 'Allenamento', MAX_TITLE_CHARS),
           steps: steps,
-          totalSec: totalSec
+          totalSec: totalSec,
+          truncated: budget.truncated
         };
       }
 
-      function expandItems(items, counters, out) {
+      function expandItems(items, counters, out, budget) {
+        const limit = budget || { steps: MAX_STEPS, truncated: false };
+
         for (const item of items) {
+          if (limit.steps <= 0) {
+            limit.truncated = true;
+            return;
+          }
+
           if (item && Array.isArray(item.items)) {
             const repeat = Math.max(1, item.repeat || 1);
             for (let i = 0; i < repeat; i++) {
-              expandItems(item.items, counters.concat([{ index: i + 1, total: repeat }]), out);
+              expandItems(item.items, counters.concat([{ index: i + 1, total: repeat }]), out, limit);
+              if (limit.steps <= 0) {
+                limit.truncated = true;
+                return;
+              }
             }
           } else if (item) {
             const suffix = counters
@@ -690,9 +716,10 @@
               .map(function (counter) { return ' (' + counter.index + '/' + counter.total + ')'; })
               .join('');
 
+            limit.steps -= 1;
             out.push({
               durationSec: item.durationSec,
-              title: item.title + suffix,
+              title: trimText(item.title + suffix, MAX_TITLE_CHARS),
               cue: item.cue
             });
           }
@@ -1343,12 +1370,29 @@
         const file = dom.fileInput.files && dom.fileInput.files[0];
         if (!file) return;
 
+        // Il file resta sul dispositivo: viene solo letto in memoria.
+        // Il limite evita che un file enorme blocchi la scheda.
+        const MAX_FILE_BYTES = 256 * 1024;
+
+        if (file.size > MAX_FILE_BYTES) {
+          dom.fileInput.value = '';
+          toast('File troppo grande: massimo 256 KB.', 'error');
+          return;
+        }
+
         try {
           const text = await file.text();
           const workout = parseWorkout(text);
+          if (!workout.steps.length) throw new Error('Nessuno step valido');
+
           applyWorkout(workout, { id: '__local', title: workout.title });
           addLocalOption(workout.title);
-          toast('Caricato: ' + workout.title, 'ok');
+
+          if (workout.truncated) {
+            toast('Piano molto lungo: caricati i primi ' + workout.steps.length + ' step.', 'error');
+          } else {
+            toast('Caricato: ' + workout.title, 'ok');
+          }
         } catch (error) {
           toast('File non leggibile o formato non valido.', 'error');
         }

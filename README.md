@@ -100,8 +100,21 @@ Per aggiungere un piano: crea il `.md` in `workouts/`, aggiungi una voce in
 `workouts/index.json` (`id`, `title`, `file`) e includi entrambi i file nella lista
 `CORE` di `sw.js` per averli disponibili offline già alla prima installazione.
 
-In alternativa puoi caricare un `.md` al volo dall'icona di upload nell'header:
-il file resta nella memoria della sessione e non viene salvato.
+In alternativa puoi caricare un `.md` al volo dall'icona di upload nell'header.
+
+**Il file resta sul tuo dispositivo:** viene letto in memoria dal browser e mai
+inviato in rete o salvato. Al reload viene dimenticato e si torna al piano del menu.
+
+Limiti applicati per sicurezza (evitano che un file anomalo blocchi la scheda):
+
+| Limite | Valore |
+|---|---|
+| Dimensione file | 256 KB |
+| Step per piano | 800 |
+| Caratteri per titolo step | 80 |
+| Caratteri per istruzione vocale | 300 |
+
+Se un piano supera gli 800 step viene caricato troncato, con un avviso a schermo.
 
 ## Note Android / Chrome
 
