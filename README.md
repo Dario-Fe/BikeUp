@@ -1,8 +1,34 @@
+<div align="center">
+
+<img src="icon-512.png" width="104" alt="Icona BikeUp: ghiera cyan, bici e badge play">
+
 # BikeUp · Indoor Voice Coach
 
-WebApp PWA mobile-first per guidare sessioni di ciclismo indoor con cronometro anti-drift,
-sintesi vocale italiana (it-IT) e beep sintetizzati. Zero dipendenze: solo HTML, CSS e
-JavaScript vanilla; nessun asset audio esterno.
+**Il coach vocale per le tue sessioni di ciclismo indoor.**
+
+Cronometro anti-drift, sintesi vocale italiana (it-IT) e beep sintetizzati.
+Zero dipendenze, zero build, funziona offline.
+
+<img src="docs/screenshot.png" width="300" alt="Schermata dell'app: cronometro, step corrente, anteprima del prossimo step e controlli">
+
+</div>
+
+---
+
+## Cosa fa
+
+| | |
+|---|---|
+| ⏱️ **Timer anti-drift** | Legge il tempo da `performance.now()`: non perde secondi dopo un blocco del thread o un ritorno in primo piano. |
+| 📊 **Step e totale** | Durata residua dello step, tempo totale rimanente, barre di progresso di step e sessione. |
+| 🗣️ **Voce italiana** | Annuncia titolo e istruzione a ogni cambio step, avvisa a metà dei blocchi lunghi e chiude la sessione. |
+| 🔔 **Beep sintetizzati** | Tre bip negli ultimi secondi e un tono più acuto al cambio step. Nessun file audio: tutto da `AudioContext`. |
+| 🔆 **Schermo acceso** | Screen Wake Lock attivo durante la sessione, riacquisito automaticamente al ritorno in primo piano. |
+| 📄 **Piani in Markdown** | Workout leggibili e modificabili, con blocchi ripetuti `xN`. Caricabili anche da file locale. |
+| 📶 **Offline** | Service Worker: dopo la prima visita l'app e i piani restano disponibili senza rete. |
+| 📱 **PWA installabile** | Manifest standalone/portrait, icone anche maskable, esperienza a tutto schermo su Android. |
+
+---
 
 ## Avvio in locale
 
@@ -16,34 +42,11 @@ python -m http.server 8765
 
 In alternativa qualsiasi server statico (`npx serve`, Live Server di VS Code, ecc.).
 
-## Git: repo locale e remoto
-
-La cartella è un repository Git (branch `main`) con il primo commit già fatto.
-
-```bash
-git status          # cosa è cambiato
-git add -A
-git commit -m "feat: descrizione"
-git push            # allinea GitHub (e Netlify)
-git pull            # allinea il locale
-```
-
-Flusso consigliato per una nuova feature:
-
-```bash
-git switch -c feat/nome-feature   # ramo di lavoro
-# ... modifiche + test in locale ...
-git commit -am "feat: nome-feature"
-git switch main && git merge feat/nome-feature
-git push
-```
-
-Identità Git impostata a livello di repository (modificabile con
-`git config user.name "..."` e `git config user.email "..."`).
+---
 
 ## Deploy su Netlify
 
-1. Repository GitHub già creato: `git push -u origin main`.
+1. Repository GitHub: `git push -u origin main`.
 2. Netlify → **Add new site** → **Import an existing project** → GitHub.
 3. Build command: *(vuoto)* — Publish directory: `.` (la root del repo).
 4. Dopo il deploy apri il sito su Chrome Android e usa **Installa app** dal menu.
@@ -54,6 +57,30 @@ Da quel momento **ogni `git push` su `main` ri-deploya il sito**; i rami diversi
 `netlify.toml` imposta `Cache-Control: must-revalidate` su `sw.js`, così il browser
 controlla gli aggiornamenti del Service Worker ad ogni visita.
 
+### Flusso Git
+
+```bash
+git status                        # cosa è cambiato
+git add -A && git commit -m "feat: descrizione"
+git push                          # allinea GitHub (e Netlify)
+git pull                          # allinea il locale
+```
+
+Per una nuova feature:
+
+```bash
+git switch -c feat/nome-feature   # ramo di lavoro
+# ... modifiche + test in locale ...
+git commit -am "feat: nome-feature"
+git switch main && git merge feat/nome-feature
+git push
+```
+
+L'identità Git è impostata a livello di repository (modificabile con
+`git config user.name "..."` e `git config user.email "..."`).
+
+---
+
 ## Struttura
 
 ```
@@ -63,10 +90,14 @@ sw.js                    Service Worker (shell cache-first, workout network-firs
 icon-192.png             icona PWA
 icon-512.png             icona PWA
 icon-512-maskable.png    icona PWA maskable
-workouts/index.json      indice dei piani mostrati nel menu
-workouts/*.md            piani di allenamento
+workouts/
+  index.json             indice dei piani mostrati nel menu
+  *.md                   piani di allenamento
+docs/screenshot.png      immagine di anteprima per questo README
 netlify.toml             configurazione hosting statico
 ```
+
+---
 
 ## Formato dei workout
 
@@ -102,10 +133,12 @@ Per aggiungere un piano: crea il `.md` in `workouts/`, aggiungi una voce in
 
 In alternativa puoi caricare un `.md` al volo dall'icona di upload nell'header.
 
-**Il file resta sul tuo dispositivo:** viene letto in memoria dal browser e mai
-inviato in rete o salvato. Al reload viene dimenticato e si torna al piano del menu.
+> **Il file resta sul tuo dispositivo:** viene letto in memoria dal browser e mai
+> inviato in rete o salvato. Al reload viene dimenticato e si torna al piano del menu.
 
-Limiti applicati per sicurezza (evitano che un file anomalo blocchi la scheda):
+### Limiti di sicurezza
+
+Evitano che un file anomalo blocchi la scheda:
 
 | Limite | Valore |
 |---|---|
@@ -116,6 +149,8 @@ Limiti applicati per sicurezza (evitano che un file anomalo blocchi la scheda):
 
 Se un piano supera gli 800 step viene caricato troncato, con un avviso a schermo.
 
+---
+
 ## Note Android / Chrome
 
 - Installa una voce italiana di sistema: **Impostazioni → Sistema → Lingue e input →
@@ -124,6 +159,8 @@ Se un piano supera gli 800 step viene caricato troncato, con un avviso a schermo
   verifica beep + voce.
 - La Screen Wake Lock API tiene lo schermo acceso durante la sessione; se il browser
   la revoca (es. cambio app), viene riacquisita al ritorno in primo piano.
+
+---
 
 ## Aggiornamenti e cache
 
