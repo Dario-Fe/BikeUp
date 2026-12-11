@@ -5,7 +5,7 @@
  * Per pubblicare una modifica alla shell, incrementa VERSION.
  */
 
-const VERSION = 'bikeup-v5';
+const VERSION = 'bikeup-v6';
 const CORE = [
   './',
   './index.html',
@@ -16,7 +16,8 @@ const CORE = [
   './workouts/index.json',
   './workouts/agilita-40.md',
   './workouts/allenamento-agile-1.md',
-  './workouts/scarico-30.md'
+  './workouts/scarico-30.md',
+  './workouts/progressione-40.md'
 ];
 
 self.addEventListener('install', (event) => {

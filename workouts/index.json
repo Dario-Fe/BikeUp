@@ -1,5 +1,6 @@
 [
   { "id": "agilita-40", "title": "Rulli Agilità 40 Minuti", "file": "workouts/agilita-40.md" },
   { "id": "allenamento-agile-1", "title": "Rulli Agilità · Rapporti", "file": "workouts/allenamento-agile-1.md" },
-  { "id": "scarico-30", "title": "Scarico Attivo 30 Minuti", "file": "workouts/scarico-30.md" }
+  { "id": "scarico-30", "title": "Scarico Attivo 30 Minuti", "file": "workouts/scarico-30.md" },
+  { "id": "progressione-40", "title": "Rulli Progressivo 40 Minuti", "file": "workouts/progressione-40.md" }
 ]
