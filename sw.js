@@ -5,7 +5,7 @@
  * Per pubblicare una modifica alla shell, incrementa VERSION.
  */
 
-const VERSION = 'bikeup-v9';
+const VERSION = 'bikeup-v10';
 const CORE = [
   './',
   './index.html',

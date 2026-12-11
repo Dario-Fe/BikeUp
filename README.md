@@ -149,6 +149,9 @@ I piani creati così restano **solo su questo dispositivo**: vengono salvati in
 eliminare dallo stesso pannello. Nessun dato lascia il telefono e non serve
 conoscere il formato Markdown.
 
+**Scarica .md** genera il file nel formato del parser: utile come copia di
+sicurezza, per condividerlo o per ricaricarlo da un altro dispositivo.
+
 > Cancellare i dati del sito (o "svuota cache") elimina anche i piani personali:
 > in quel caso restano i piani del repository.
 

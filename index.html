@@ -699,6 +699,27 @@
 
     .wz-add:disabled { opacity: 0.4; color: var(--dim); }
 
+    .wz-download {
+      width: 100%;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .wz-download svg { width: 16px; height: 16px; color: var(--accent); }
+
+    .wz-download:active { background: var(--surface-2); color: var(--text); }
+
     .sheet-foot { display: flex; gap: 10px; }
 
     .btn-ghost,
@@ -901,6 +922,14 @@
       <div class="wz-steps" id="wzSteps"></div>
 
       <button id="wzAdd" class="wz-add" type="button">+ Aggiungi step</button>
+
+      <button id="wzDownload" class="wz-download" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 4v11m0 0-4-4m4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+          <path d="M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" />
+        </svg>
+        Scarica .md
+      </button>
 
       <footer class="sheet-foot">
         <button id="wzCancel" class="btn-ghost" type="button">Annulla</button>
@@ -1133,6 +1162,7 @@
         wzName: $('wzName'),
         wzSteps: $('wzSteps'),
         wzAdd: $('wzAdd'),
+        wzDownload: $('wzDownload'),
         wzCancel: $('wzCancel'),
         wzSave: $('wzSave')
       };
@@ -2127,17 +2157,19 @@
         renderWizard();
       }
 
-      function saveWizard() {
+      // Raccoglie nome e step dall'editor, applicando gli stessi limiti del
+      // parser. Restituisce null (con toast) se c'è qualcosa da correggere.
+      function collectWizard() {
         const name = dom.wzName.value.trim();
         if (!name) {
           toast('Dai un nome all\u2019allenamento.', 'error');
           dom.wzName.focus();
-          return;
+          return null;
         }
 
         if (!wizard.steps.length) {
           toast('Aggiungi almeno uno step.', 'error');
-          return;
+          return null;
         }
 
         const steps = [];
@@ -2146,7 +2178,7 @@
           const duration = Math.round(Number(source.durationSec) || 0);
           if (duration <= 0) {
             toast('Lo step ' + (i + 1) + ' deve durare almeno un secondo.', 'error');
-            return;
+            return null;
           }
           steps.push({
             durationSec: Math.min(duration, 86400),
@@ -2155,10 +2187,64 @@
           });
         }
 
+        return { name: trimText(name, MAX_TITLE_CHARS), steps: steps.slice(0, MAX_STEPS) };
+      }
+
+      // Serializza nel formato del parser: - MM:SS | Titolo | Istruzione
+      function wizardMarkdown(name, steps) {
+        const lines = ['# ' + name, ''];
+        steps.forEach(function (step) {
+          const minutes = Math.floor(step.durationSec / 60);
+          const seconds = step.durationSec % 60;
+          // Un '|' nel titolo spezzerebbe il formato: sostituito con un punto medio.
+          const title = String(step.title || 'Blocco').replace(/\|/g, '\u00b7').replace(/[\r\n]+/g, ' ');
+          const cue = String(step.cue || '').replace(/[\r\n]+/g, ' ');
+          lines.push('- ' + pad2(minutes) + ':' + pad2(seconds) + ' | ' + title + (cue ? ' | ' + cue : ''));
+        });
+        return lines.join('\n') + '\n';
+      }
+
+      function fileNameFor(title) {
+        const base = String(title)
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '')
+          .slice(0, 60);
+        return (base || 'allenamento') + '.md';
+      }
+
+      function downloadWizard() {
+        const data = collectWizard();
+        if (!data) return;
+
+        const filename = fileNameFor(data.name);
+        const blob = new Blob([wizardMarkdown(data.name, data.steps)], {
+          type: 'text/markdown;charset=utf-8'
+        });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+
+        link.href = url;
+        link.download = filename;
+        link.rel = 'noopener';
+        document.body.append(link);
+        link.click();
+        link.remove();
+
+        window.setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        toast('File pronto: ' + filename, 'ok');
+      }
+
+      function saveWizard() {
+        const data = collectWizard();
+        if (!data) return;
+
         const item = {
           id: wizard.id || 'custom-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-          title: trimText(name, MAX_TITLE_CHARS),
-          steps: steps.slice(0, MAX_STEPS)
+          title: data.name,
+          steps: data.steps
         };
 
         if (!upsertCustom(item)) {
@@ -2254,6 +2340,7 @@
       });
 
       dom.wzSave.addEventListener('click', saveWizard);
+      dom.wzDownload.addEventListener('click', downloadWizard);
 
       dom.wzName.addEventListener('keydown', function (event) {
         if (event.key === 'Enter') {
