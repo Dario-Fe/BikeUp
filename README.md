@@ -25,6 +25,7 @@ Zero dipendenze, zero build, funziona offline.
 | 🔔 **Beep sintetizzati** | Tre bip negli ultimi secondi e un tono più acuto al cambio step. Nessun file audio: tutto da `AudioContext`. |
 | 🔆 **Schermo acceso** | Screen Wake Lock attivo durante la sessione, riacquisito automaticamente al ritorno in primo piano. |
 | 📄 **Piani in Markdown** | Workout leggibili e modificabili, con blocchi ripetuti `xN`. Caricabili anche da file locale. |
+| ✏️ **Crea piani nell'app** | Wizard integrato: nome, step con durata e istruzione, riordino e duplicazione. I piani restano sul dispositivo. |
 | 📶 **Offline** | Service Worker: dopo la prima visita l'app e i piani restano disponibili senza rete. |
 | 📱 **PWA installabile** | Manifest standalone/portrait, icone anche maskable, esperienza a tutto schermo su Android. |
 
@@ -131,10 +132,25 @@ Per aggiungere un piano: crea il `.md` in `workouts/`, aggiungi una voce in
 `workouts/index.json` (`id`, `title`, `file`) e includi entrambi i file nella lista
 `CORE` di `sw.js` per averli disponibili offline già alla prima installazione.
 
-In alternativa puoi caricare un `.md` al volo dall'icona di upload nell'header.
+In alternativa puoi caricare un `.md` al volo dall'icona in alto.
 
 > **Il file resta sul tuo dispositivo:** viene letto in memoria dal browser e mai
 > inviato in rete o salvato. Al reload viene dimenticato e si torna al piano del menu.
+
+### Creare un allenamento nell'app
+
+Toccando la stessa icona puoi scegliere **Crea allenamento**: una procedura
+guidata in cui dai un nome al piano e aggiungi gli step con durata (minuti e
+secondi), titolo e istruzione vocale. Puoi duplicare, riordinare ed eliminare gli
+step; il totale si aggiorna mentre scrivi.
+
+I piani creati così restano **solo su questo dispositivo**: vengono salvati in
+`localStorage`, compaiono in cima al menu con ✏️ e si possono modificare o
+eliminare dallo stesso pannello. Nessun dato lascia il telefono e non serve
+conoscere il formato Markdown.
+
+> Cancellare i dati del sito (o "svuota cache") elimina anche i piani personali:
+> in quel caso restano i piani del repository.
 
 ### Limiti di sicurezza
 

@@ -448,6 +448,275 @@
     .toast.error { border-color: color-mix(in srgb, var(--danger) 60%, transparent); }
     .toast.ok { border-color: color-mix(in srgb, var(--ok) 55%, transparent); }
 
+    /* ---------- Sheet: carica / crea allenamento ---------- */
+    .sheet {
+      width: min(100%, 520px);
+      max-width: 100%;
+      max-height: 88svh;
+      margin: auto auto 0;
+      padding: 0;
+      border: 0;
+      border-radius: 22px 22px 0 0;
+      background: #0b1220;
+      color: var(--text);
+      box-shadow: 0 -18px 60px rgba(0, 0, 0, 0.55);
+      overflow: auto;
+      overscroll-behavior: contain;
+      user-select: text;
+    }
+
+    .sheet::backdrop { background: rgba(2, 6, 23, 0.66); }
+
+    .sheet-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sheet-title {
+      flex: 1;
+      min-width: 0;
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .sheet-close { flex: none; }
+
+    .sheet-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sheet-action {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 60px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.12s ease;
+    }
+
+    .sheet-action:active { background: var(--surface-2); transform: scale(0.99); }
+
+    .sheet-action svg { width: 22px; height: 22px; flex: none; color: var(--accent); }
+
+    .sheet-action-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+    .sheet-action-text strong { font-size: 15px; font-weight: 700; }
+
+    .sheet-action-text small { font-size: 12px; line-height: 1.3; color: var(--muted); }
+
+    .sheet-sub {
+      margin: 2px 0 0;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+
+    .custom-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .custom-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 6px 6px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+
+    .custom-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+
+    .custom-name {
+      font-size: 14px;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .custom-meta {
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .custom-tools { display: flex; gap: 6px; flex: none; }
+
+    .custom-tools button {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .custom-tools button:active { background: var(--surface-2); color: var(--text); }
+
+    .custom-tools svg { width: 17px; height: 17px; }
+
+    .custom-empty { margin: 0; font-size: 12.5px; color: var(--dim); }
+
+    /* ---------- Editor allenamento ---------- */
+    .editor-total {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+
+    .field-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+
+    .wz-steps { display: flex; flex-direction: column; gap: 10px; }
+
+    .wz-step {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    .wz-step-top { display: flex; align-items: center; gap: 8px; }
+
+    .wz-num {
+      width: 20px;
+      flex: none;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .wz-dur { display: flex; align-items: center; gap: 3px; font-size: 13px; font-weight: 700; color: var(--muted); }
+
+    .wz-dur input {
+      width: 46px;
+      padding: 7px 4px;
+      text-align: center;
+      -moz-appearance: textfield;
+    }
+
+    .wz-dur input::-webkit-outer-spin-button,
+    .wz-dur input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+    .wz-tools { display: flex; gap: 4px; margin-left: auto; }
+
+    .wz-tools button {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .wz-tools button:active { background: var(--surface-2); color: var(--text); }
+
+    .wz-tools button.danger { color: var(--danger); }
+
+    .wz-tools button:disabled { opacity: 0.32; }
+
+    .wz-tools svg { width: 15px; height: 15px; }
+
+    .field-input,
+    .wz-step input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #0b1220;
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+    }
+
+    .field-input::placeholder,
+    .wz-step input::placeholder { color: var(--dim); }
+
+    .field-input:focus,
+    .wz-step input:focus {
+      outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+      outline-offset: 1px;
+    }
+
+    .wz-add {
+      width: 100%;
+      min-height: 46px;
+      border-radius: 12px;
+      border: 1px dashed var(--line);
+      background: transparent;
+      color: var(--accent);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .wz-add:disabled { opacity: 0.4; color: var(--dim); }
+
+    .sheet-foot { display: flex; gap: 10px; }
+
+    .btn-ghost,
+    .btn-primary {
+      flex: 1;
+      min-height: 48px;
+      border-radius: 13px;
+      border: 1px solid var(--line);
+      font: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-ghost { background: transparent; color: var(--muted); }
+
+    .btn-primary { flex: 1.4; background: var(--accent); border-color: transparent; color: var(--ink); }
+
     /* ---------- Compact ---------- */
     @media (max-width: 380px) {
       .brand { display: none; }
@@ -494,12 +763,12 @@
         </svg>
       </button>
 
-      <label class="icon-btn" for="fileInput" role="button" tabindex="0" aria-label="Carica un workout .md" title="Carica un workout .md">
+      <button id="addBtn" class="icon-btn" type="button" aria-label="Aggiungi o carica un allenamento" title="Aggiungi o carica un allenamento">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 16V4m0 0-4 4m4-4 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
           <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" />
         </svg>
-      </label>
+      </button>
       <input id="fileInput" type="file" accept=".md,.markdown,text/markdown,text/plain" hidden />
     </header>
 
@@ -574,6 +843,71 @@
       </button>
     </footer>
   </div>
+
+  <dialog id="sheet" class="sheet" aria-labelledby="sheetTitle">
+    <div id="sheetHome" class="sheet-panel">
+      <header class="sheet-head">
+        <h2 class="sheet-title" id="sheetTitle">Allenamento</h2>
+        <button id="sheetClose" class="icon-btn sheet-close" type="button" aria-label="Chiudi">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" />
+          </svg>
+        </button>
+      </header>
+
+      <div class="sheet-actions">
+        <button id="pickFileBtn" class="sheet-action" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 3.5h6.5L18 8v12a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 20V5a1.5 1.5 0 0 1 1-1.5Z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round" />
+            <path d="M13 3.8V8h4.2M9 13h5M9 16.5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none" />
+          </svg>
+          <span class="sheet-action-text">
+            <strong>Carica file .md</strong>
+            <small>Scegli un allenamento già pronto dal dispositivo</small>
+          </span>
+        </button>
+
+        <button id="newWorkoutBtn" class="sheet-action" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8" fill="none" />
+            <path d="M12 8.2v7.6M8.2 12h7.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none" />
+          </svg>
+          <span class="sheet-action-text">
+            <strong>Crea allenamento</strong>
+            <small>Costruisci gli step, senza scrivere il Markdown</small>
+          </span>
+        </button>
+      </div>
+
+      <section class="sheet-custom" aria-labelledby="customTitle">
+        <h3 class="sheet-sub" id="customTitle">I miei allenamenti</h3>
+        <ul class="custom-list" id="customList"></ul>
+        <p class="custom-empty" id="customEmpty">Nessun allenamento creato.</p>
+      </section>
+    </div>
+
+    <div id="sheetEditor" class="sheet-panel" hidden>
+      <header class="sheet-head">
+        <h2 class="sheet-title" id="editorTitle">Nuovo allenamento</h2>
+        <span class="editor-total" id="editorTotal">00:00</span>
+      </header>
+
+      <label class="field">
+        <span class="field-label">Nome allenamento</span>
+        <input id="wzName" class="field-input" type="text" maxlength="80" autocomplete="off"
+               placeholder="Es. Rulli Progressivo 40 Minuti" />
+      </label>
+
+      <div class="wz-steps" id="wzSteps"></div>
+
+      <button id="wzAdd" class="wz-add" type="button">+ Aggiungi step</button>
+
+      <footer class="sheet-foot">
+        <button id="wzCancel" class="btn-ghost" type="button">Annulla</button>
+        <button id="wzSave" class="btn-primary" type="button">Salva</button>
+      </footer>
+    </div>
+  </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -766,6 +1100,7 @@
       const dom = {
         select: $('workoutSelect'),
         testAudio: $('testAudio'),
+        add: $('addBtn'),
         fileInput: $('fileInput'),
         badge: $('stepBadge'),
         total: $('totalRemaining'),
@@ -784,7 +1119,22 @@
         next: $('nextBtn'),
         reset: $('resetBtn'),
         resetLabel: $('resetLabel'),
-        toast: $('toast')
+        toast: $('toast'),
+        sheet: $('sheet'),
+        sheetHome: $('sheetHome'),
+        sheetEditor: $('sheetEditor'),
+        sheetClose: $('sheetClose'),
+        pickFile: $('pickFileBtn'),
+        newWorkout: $('newWorkoutBtn'),
+        customList: $('customList'),
+        customEmpty: $('customEmpty'),
+        editorTitle: $('editorTitle'),
+        editorTotal: $('editorTotal'),
+        wzName: $('wzName'),
+        wzSteps: $('wzSteps'),
+        wzAdd: $('wzAdd'),
+        wzCancel: $('wzCancel'),
+        wzSave: $('wzSave')
       };
 
       /* ---------------- Toast ---------------- */
@@ -1360,21 +1710,34 @@
         }
       }
 
-      function onSelectChange() {
-        const value = dom.select.value;
-        if (value === '__local') return;
-
+      async function loadSelection() {
         const option = dom.select.options[dom.select.selectedIndex];
-        if (!option) return;
+        if (!option || dom.select.disabled) return;
 
-        const file = option.dataset.file;
-        if (!file) return;
+        if (option.dataset.custom) {
+          const item = findCustom(option.value);
+          if (!item) {
+            toast('Allenamento non pi\u00f9 disponibile.', 'error');
+            buildSelect();
+            return;
+          }
+          applyWorkout(customToWorkout(item), { id: item.id, title: item.title });
+          remember(item.id);
+          return;
+        }
 
-        loadWorkout({
+        if (!option.dataset.file) return;
+
+        await loadWorkout({
           id: option.value,
           title: option.textContent,
-          file: file
+          file: option.dataset.file
         });
+      }
+
+      function onSelectChange() {
+        if (dom.select.value === '__local') return;
+        loadSelection();
       }
 
       async function onLocalFile() {
@@ -1422,39 +1785,423 @@
         dom.select.value = '__local';
       }
 
-      async function boot() {
-        let list = [];
+      /* ---------------- Piani personali (solo localStorage) ---------------- */
 
+      // I piani creati con il wizard vivono solo su questo dispositivo.
+      // Nessun upload, nessuna chiamata di rete: identico alla privacy del
+      // file .md, ma con persistenza esplicita perché l'utente li costruisce qui.
+      const CUSTOM_KEY = 'bikeup.custom.v1';
+      const CUSTOM_LIMIT = 40;
+
+      let catalog = [];
+
+      function remember(id) {
+        try { localStorage.setItem(STORAGE_KEY, id); } catch (error) {}
+      }
+
+      function isCustomWorkout(item) {
+        return !!item &&
+          typeof item.id === 'string' &&
+          item.id.indexOf('custom-') === 0 &&
+          typeof item.title === 'string' &&
+          item.title.length > 0 &&
+          Array.isArray(item.steps) &&
+          item.steps.length > 0 &&
+          item.steps.every(function (step) {
+            return !!step && Number(step.durationSec) > 0;
+          });
+      }
+
+      function readCustom() {
         try {
-          const response = await fetch('workouts/index.json', { cache: 'no-cache' });
-          if (!response.ok) throw new Error('HTTP ' + response.status);
-          list = await response.json();
-          if (!Array.isArray(list) || !list.length) throw new Error('Indice vuoto');
+          const raw = localStorage.getItem(CUSTOM_KEY);
+          if (!raw) return [];
+          const list = JSON.parse(raw);
+          if (!Array.isArray(list)) return [];
+          return list.filter(isCustomWorkout).slice(0, CUSTOM_LIMIT);
         } catch (error) {
-          dom.select.innerHTML = '<option>Nessun piano disponibile</option>';
-          dom.select.disabled = true;
-          toast('Elenco piani non disponibile: carica un file .md con l\u2019icona in alto.', 'error');
-          render();
-          return;
+          return [];
         }
+      }
 
+      function writeCustom(list) {
+        try {
+          localStorage.setItem(CUSTOM_KEY, JSON.stringify(list));
+          return true;
+        } catch (error) {
+          return false;
+        }
+      }
+
+      function findCustom(id) {
+        return readCustom().find(function (item) { return item.id === id; }) || null;
+      }
+
+      function upsertCustom(item) {
+        const list = readCustom().filter(function (entry) { return entry.id !== item.id; });
+        list.unshift(item);
+        return writeCustom(list.slice(0, CUSTOM_LIMIT)) ? list : null;
+      }
+
+      function deleteCustom(id) {
+        const list = readCustom().filter(function (entry) { return entry.id !== id; });
+        return writeCustom(list) ? list : null;
+      }
+
+      function customToWorkout(item) {
+        const source = item.steps.slice(0, MAX_STEPS);
+        const steps = source.map(function (step) {
+          return {
+            durationSec: Math.max(1, Math.round(Number(step.durationSec) || 0)),
+            title: trimText(step.title, MAX_TITLE_CHARS) || 'Blocco',
+            cue: trimText(step.cue, MAX_CUE_CHARS)
+          };
+        });
+        const totalSec = steps.reduce(function (sum, step) { return sum + step.durationSec; }, 0);
+        return {
+          title: trimText(item.title, MAX_TITLE_CHARS) || 'Allenamento',
+          steps: steps,
+          totalSec: totalSec,
+          truncated: item.steps.length > MAX_STEPS
+        };
+      }
+
+      function buildSelect(preferredId) {
+        const custom = readCustom();
         dom.select.innerHTML = '';
-        list.forEach(function (item) {
+
+        custom.forEach(function (item) {
+          const option = document.createElement('option');
+          option.value = item.id;
+          option.textContent = '\u270f\ufe0f ' + item.title;
+          option.dataset.custom = '1';
+          dom.select.append(option);
+        });
+
+        catalog.forEach(function (item) {
           const option = document.createElement('option');
           option.value = item.id;
           option.textContent = item.title || item.id;
           option.dataset.file = item.file;
           dom.select.append(option);
         });
-        dom.select.disabled = false;
 
+        const options = Array.prototype.slice.call(dom.select.options);
+        if (!options.length) {
+          dom.select.innerHTML = '<option>Nessun piano disponibile</option>';
+          dom.select.disabled = true;
+          return false;
+        }
+
+        dom.select.disabled = false;
+        const wanted = preferredId || session.workoutId;
+        const match = options.find(function (option) { return option.value === wanted; });
+        dom.select.value = (match || options[0]).value;
+        return true;
+      }
+
+      /* ---------------- Wizard: crea / modifica allenamento ---------------- */
+
+      const ICONS = {
+        up: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6m0 0-5 5m5-5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
+        down: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13m0 0 5-5m-5 5-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
+        dup: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M15 5.5A1.5 1.5 0 0 0 13.5 4H6a2 2 0 0 0-2 2v7.5A1.5 1.5 0 0 0 5.5 15" stroke="currentColor" stroke-width="1.8" fill="none"/></svg>',
+        del: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 4h4M7 7l1 13h8l1-13M10 11v5M14 11v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>',
+        edit: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4.2L19 9.2 14.8 5 4 15.8V20Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none"/><path d="M13.4 6.4 17.6 10.6" stroke="currentColor" stroke-width="1.8"/></svg>',
+        trash: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 4h4M7 7l1 13h8l1-13M10 11v5M14 11v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>'
+      };
+
+      const wizard = { id: null, steps: [] };
+
+      function openSheet() {
+        showSheetHome();
+        renderCustomList();
+        if (typeof dom.sheet.showModal === 'function') dom.sheet.showModal();
+        else dom.sheet.setAttribute('open', '');
+      }
+
+      function closeSheet() {
+        if (typeof dom.sheet.close === 'function') dom.sheet.close();
+        else dom.sheet.removeAttribute('open');
+      }
+
+      function showSheetHome() {
+        dom.sheetHome.hidden = false;
+        dom.sheetEditor.hidden = true;
+        dom.sheet.scrollTop = 0;
+      }
+
+      function showSheetEditor() {
+        dom.sheetHome.hidden = true;
+        dom.sheetEditor.hidden = false;
+        dom.sheet.scrollTop = 0;
+      }
+
+      function iconButton(action, index, label, svg, disabled) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.act = action;
+        button.dataset.index = String(index);
+        button.setAttribute('aria-label', label);
+        button.disabled = !!disabled;
+        button.innerHTML = svg;
+        if (action === 'del') button.classList.add('danger');
+        return button;
+      }
+
+      function renderCustomList() {
+        const list = readCustom();
+        dom.customList.innerHTML = '';
+        dom.customEmpty.hidden = list.length > 0;
+
+        list.forEach(function (item) {
+          const li = document.createElement('li');
+          li.className = 'custom-item';
+
+          const info = document.createElement('div');
+          info.className = 'custom-info';
+
+          const name = document.createElement('span');
+          name.className = 'custom-name';
+          name.textContent = item.title;
+
+          const total = item.steps.reduce(function (sum, step) {
+            return sum + (Number(step.durationSec) || 0);
+          }, 0);
+
+          const meta = document.createElement('span');
+          meta.className = 'custom-meta';
+          meta.textContent = item.steps.length + ' step \u00b7 ' + fmtLong(total * 1000);
+
+          info.append(name, meta);
+
+          const tools = document.createElement('div');
+          tools.className = 'custom-tools';
+          const edit = document.createElement('button');
+          edit.type = 'button';
+          edit.dataset.act = 'edit';
+          edit.dataset.id = item.id;
+          edit.setAttribute('aria-label', 'Modifica ' + item.title);
+          edit.innerHTML = ICONS.edit;
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.dataset.act = 'del';
+          del.dataset.id = item.id;
+          del.setAttribute('aria-label', 'Elimina ' + item.title);
+          del.innerHTML = ICONS.trash;
+          tools.append(edit, del);
+
+          li.append(info, tools);
+          dom.customList.append(li);
+        });
+      }
+
+      function openEditor(item) {
+        wizard.id = item ? item.id : null;
+        wizard.steps = item
+          ? item.steps.map(function (step) {
+              return {
+                durationSec: clamp(Math.round(Number(step.durationSec) || 0), 1, 86400),
+                title: String(step.title || ''),
+                cue: String(step.cue || '')
+              };
+            })
+          : [{ durationSec: 300, title: '', cue: '' }];
+
+        dom.wzName.value = item ? item.title : '';
+        dom.editorTitle.textContent = item ? 'Modifica allenamento' : 'Nuovo allenamento';
+        showSheetEditor();
+        renderWizard();
+        dom.wzName.focus();
+      }
+
+      function stepRow(step, index) {
+        const row = document.createElement('div');
+        row.className = 'wz-step';
+        row.dataset.index = String(index);
+
+        const top = document.createElement('div');
+        top.className = 'wz-step-top';
+
+        const num = document.createElement('span');
+        num.className = 'wz-num';
+        num.textContent = String(index + 1);
+
+        const duration = document.createElement('div');
+        duration.className = 'wz-dur';
+
+        const minutes = document.createElement('input');
+        minutes.type = 'number';
+        minutes.inputMode = 'numeric';
+        minutes.min = '0';
+        minutes.max = '1440';
+        minutes.step = '1';
+        minutes.dataset.field = 'min';
+        minutes.value = String(Math.floor(step.durationSec / 60));
+        minutes.setAttribute('aria-label', 'Minuti step ' + (index + 1));
+
+        const colon = document.createElement('span');
+        colon.textContent = ':';
+
+        const seconds = document.createElement('input');
+        seconds.type = 'number';
+        seconds.inputMode = 'numeric';
+        seconds.min = '0';
+        seconds.max = '59';
+        seconds.step = '1';
+        seconds.dataset.field = 'sec';
+        seconds.value = String(step.durationSec % 60);
+        seconds.setAttribute('aria-label', 'Secondi step ' + (index + 1));
+
+        duration.append(minutes, colon, seconds);
+
+        const tools = document.createElement('div');
+        tools.className = 'wz-tools';
+        tools.append(
+          iconButton('up', index, 'Sposta su lo step ' + (index + 1), ICONS.up, index === 0),
+          iconButton('down', index, 'Sposta gi\u00f9 lo step ' + (index + 1), ICONS.down, index === wizard.steps.length - 1),
+          iconButton('dup', index, 'Duplica lo step ' + (index + 1), ICONS.dup, wizard.steps.length >= MAX_STEPS),
+          iconButton('del', index, 'Elimina lo step ' + (index + 1), ICONS.del, wizard.steps.length <= 1)
+        );
+
+        top.append(num, duration, tools);
+
+        const title = document.createElement('input');
+        title.type = 'text';
+        title.dataset.field = 'title';
+        title.maxLength = MAX_TITLE_CHARS;
+        title.value = step.title;
+        title.placeholder = 'Titolo step (es. Riscaldamento)';
+        title.autocomplete = 'off';
+        title.setAttribute('aria-label', 'Titolo step ' + (index + 1));
+
+        const cue = document.createElement('input');
+        cue.type = 'text';
+        cue.dataset.field = 'cue';
+        cue.maxLength = MAX_CUE_CHARS;
+        cue.value = step.cue;
+        cue.placeholder = 'Istruzione (es. Rapporto 5, cadenza 85 RPM)';
+        cue.autocomplete = 'off';
+        cue.setAttribute('aria-label', 'Istruzione step ' + (index + 1));
+
+        row.append(top, title, cue);
+        return row;
+      }
+
+      function renderWizard() {
+        dom.wzSteps.innerHTML = '';
+        wizard.steps.forEach(function (step, index) {
+          dom.wzSteps.append(stepRow(step, index));
+        });
+        dom.wzAdd.disabled = wizard.steps.length >= MAX_STEPS;
+        updateEditorTotal();
+      }
+
+      function updateEditorTotal() {
+        const total = wizard.steps.reduce(function (sum, step) {
+          return sum + Math.max(0, step.durationSec);
+        }, 0);
+        dom.editorTotal.textContent = fmtLong(total * 1000);
+      }
+
+      function moveStep(index, delta) {
+        const target = index + delta;
+        if (target < 0 || target >= wizard.steps.length) return;
+        const moved = wizard.steps.splice(index, 1)[0];
+        wizard.steps.splice(target, 0, moved);
+        renderWizard();
+      }
+
+      function duplicateStep(index) {
+        if (wizard.steps.length >= MAX_STEPS) {
+          toast('Limite di ' + MAX_STEPS + ' step raggiunto.', 'error');
+          return;
+        }
+        wizard.steps.splice(index + 1, 0, Object.assign({}, wizard.steps[index]));
+        renderWizard();
+      }
+
+      function removeStep(index) {
+        if (wizard.steps.length <= 1) return;
+        wizard.steps.splice(index, 1);
+        renderWizard();
+      }
+
+      function saveWizard() {
+        const name = dom.wzName.value.trim();
+        if (!name) {
+          toast('Dai un nome all\u2019allenamento.', 'error');
+          dom.wzName.focus();
+          return;
+        }
+
+        if (!wizard.steps.length) {
+          toast('Aggiungi almeno uno step.', 'error');
+          return;
+        }
+
+        const steps = [];
+        for (let i = 0; i < wizard.steps.length; i++) {
+          const source = wizard.steps[i];
+          const duration = Math.round(Number(source.durationSec) || 0);
+          if (duration <= 0) {
+            toast('Lo step ' + (i + 1) + ' deve durare almeno un secondo.', 'error');
+            return;
+          }
+          steps.push({
+            durationSec: Math.min(duration, 86400),
+            title: trimText(source.title, MAX_TITLE_CHARS) || 'Blocco',
+            cue: trimText(source.cue, MAX_CUE_CHARS)
+          });
+        }
+
+        const item = {
+          id: wizard.id || 'custom-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          title: trimText(name, MAX_TITLE_CHARS),
+          steps: steps.slice(0, MAX_STEPS)
+        };
+
+        if (!upsertCustom(item)) {
+          toast('Spazio non disponibile: impossibile salvare.', 'error');
+          return;
+        }
+
+        buildSelect(item.id);
+        applyWorkout(customToWorkout(item), { id: item.id, title: item.title });
+        remember(item.id);
+        renderCustomList();
+        closeSheet();
+        toast(wizard.id ? 'Allenamento aggiornato.' : 'Allenamento salvato.', 'ok');
+        wizard.id = null;
+      }
+
+      /* ---------------- Boot ---------------- */
+
+      async function boot() {
         let savedId = null;
         try { savedId = localStorage.getItem(STORAGE_KEY); } catch (error) {}
 
-        const chosen = list.find(function (item) { return item.id === savedId; }) || list[0];
-        dom.select.value = chosen.id;
-        await loadWorkout(chosen);
+        try {
+          const response = await fetch('workouts/index.json', { cache: 'no-cache' });
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          const list = await response.json();
+          catalog = Array.isArray(list)
+            ? list.filter(function (item) { return item && item.id && item.file; })
+            : [];
+        } catch (error) {
+          catalog = [];
+        }
+
+        if (!buildSelect(savedId)) {
+          render();
+          toast('Nessun piano disponibile: crea un allenamento dall\u2019icona in alto.', 'error');
+          return;
+        }
+
+        render();
+        await loadSelection();
       }
+
 
       /* ---------------- Reset (doppio tap) ---------------- */
 
@@ -1489,6 +2236,149 @@
       dom.testAudio.addEventListener('click', testAudio);
       dom.select.addEventListener('change', onSelectChange);
       dom.fileInput.addEventListener('change', onLocalFile);
+      dom.add.addEventListener('click', openSheet);
+
+      dom.sheetClose.addEventListener('click', closeSheet);
+
+      dom.pickFile.addEventListener('click', function () {
+        closeSheet();
+        dom.fileInput.click();
+      });
+
+      dom.newWorkout.addEventListener('click', function () { openEditor(null); });
+
+      dom.wzCancel.addEventListener('click', function () {
+        wizard.id = null;
+        showSheetHome();
+        renderCustomList();
+      });
+
+      dom.wzSave.addEventListener('click', saveWizard);
+
+      dom.wzName.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          saveWizard();
+        }
+      });
+
+      dom.wzAdd.addEventListener('click', function () {
+        if (wizard.steps.length >= MAX_STEPS) return;
+        wizard.steps.push({ durationSec: 300, title: '', cue: '' });
+        renderWizard();
+        dom.sheet.scrollTop = dom.sheet.scrollHeight;
+        const rows = dom.wzSteps.querySelectorAll('.wz-step');
+        const last = rows[rows.length - 1];
+        const title = last && last.querySelector('[data-field="title"]');
+        if (title) title.focus();
+      });
+
+      dom.wzSteps.addEventListener('input', function (event) {
+        const input = event.target;
+        const field = input.dataset && input.dataset.field;
+        if (!field) return;
+
+        const row = input.closest('.wz-step');
+        const index = Number(row && row.dataset.index);
+        const step = wizard.steps[index];
+        if (!step) return;
+
+        if (field === 'title') {
+          step.title = input.value.slice(0, MAX_TITLE_CHARS);
+        } else if (field === 'cue') {
+          step.cue = input.value.slice(0, MAX_CUE_CHARS);
+        } else {
+          const minutes = row.querySelector('[data-field="min"]');
+          const seconds = row.querySelector('[data-field="sec"]');
+          const min = clamp(parseInt(minutes.value, 10) || 0, 0, 1440);
+          const sec = clamp(parseInt(seconds.value, 10) || 0, 0, 59);
+          step.durationSec = min * 60 + sec;
+        }
+
+        updateEditorTotal();
+      });
+
+      // Normalizza la durata quando l'utente esce dal campo (02:00 invece di 2:0).
+      dom.wzSteps.addEventListener('change', function (event) {
+        const input = event.target;
+        const field = input.dataset && input.dataset.field;
+        if (field !== 'min' && field !== 'sec') return;
+
+        const row = input.closest('.wz-step');
+        const index = Number(row && row.dataset.index);
+        const step = wizard.steps[index];
+        if (!step) return;
+
+        const minInput = row.querySelector('[data-field="min"]');
+        const secInput = row.querySelector('[data-field="sec"]');
+        let min = clamp(parseInt(minInput.value, 10) || 0, 0, 1440);
+        let sec = Math.max(0, parseInt(secInput.value, 10) || 0);
+
+        // 90 secondi diventano +1 minuto e 30 secondi, non 59.
+        min = clamp(min + Math.floor(sec / 60), 0, 1440);
+        sec = sec % 60;
+
+        minInput.value = pad2(min);
+        secInput.value = pad2(sec);
+        step.durationSec = min * 60 + sec;
+        updateEditorTotal();
+      });
+
+      dom.wzSteps.addEventListener('click', function (event) {
+        const button = event.target.closest('button[data-act]');
+        if (!button) return;
+
+        const index = Number(button.dataset.index);
+        const action = button.dataset.act;
+
+        if (action === 'up') moveStep(index, -1);
+        else if (action === 'down') moveStep(index, 1);
+        else if (action === 'dup') duplicateStep(index);
+        else if (action === 'del') removeStep(index);
+      });
+
+      dom.customList.addEventListener('click', function (event) {
+        const button = event.target.closest('button[data-act]');
+        if (!button) return;
+
+        const item = findCustom(button.dataset.id);
+        if (!item) return;
+
+        if (button.dataset.act === 'edit') {
+          openEditor(item);
+          return;
+        }
+
+        if (button.dataset.act !== 'del') return;
+        if (!window.confirm('Eliminare "' + item.title + '"? L\u2019operazione non si pu\u00f2 annullare.')) return;
+
+        const wasSelected = session.workoutId === item.id || dom.select.value === item.id;
+        const previous = dom.select.value;
+
+        if (!deleteCustom(item.id)) {
+          toast('Impossibile eliminare l\u2019allenamento.', 'error');
+          return;
+        }
+
+        if (buildSelect(wasSelected ? null : previous)) {
+          if (wasSelected) loadSelection();
+        } else {
+          render();
+        }
+
+        renderCustomList();
+        toast('Allenamento eliminato.', 'ok');
+      });
+
+      // Tap sullo sfondo scuro: chiude il foglio.
+      dom.sheet.addEventListener('click', function (event) {
+        if (event.target === dom.sheet) closeSheet();
+      });
+
+      dom.sheet.addEventListener('close', function () {
+        wizard.id = null;
+        showSheetHome();
+      });
 
       document.addEventListener('pointerdown', function () {
         AudioEngine.unlock();
@@ -1513,6 +2403,7 @@
       });
 
       document.addEventListener('keydown', function (event) {
+        if (dom.sheet.open) return;
         const tag = event.target && event.target.tagName;
         if (tag === 'SELECT' || tag === 'INPUT' || tag === 'TEXTAREA') return;
 
