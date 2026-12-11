@@ -290,11 +290,11 @@
       text-align: center;
       flex: none;
       min-height: 0;
+      margin-top: 14px;
     }
 
-    /* Step in corso: riga compatta subito sotto il cronometro.
-       Il titolo resta il testo più grande della coppia, ma senza dominare
-       lo schermo: l'anteprima del prossimo step occupa il box in basso. */
+    /* Step in corso: dentro il blocco centrale, sotto cadenza e cronometro.
+       Resta il testo più grande: l'anteprima del prossimo step va sotto. */
     .phase-title {
       margin: 0;
       font-size: clamp(20px, 5.4vw, 26px);
@@ -316,43 +316,40 @@
       text-wrap: balance;
     }
 
+    /* Prossimo step: anteprima compatta nello slot basso, un gradino sotto
+       come peso visivo rispetto allo step in corso. */
     .next {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      align-items: center;
+      gap: 2px;
       flex: none;
-      padding: 8px 12px;
-      border-radius: 14px;
-      border: 1px dashed var(--line);
-      background: var(--surface);
+      text-align: center;
+      min-width: 0;
     }
 
+    .next[hidden] { display: none; }
+
     .next-eyebrow {
-      font-size: 8.5px;
+      font-size: 9px;
       font-weight: 700;
       letter-spacing: 0.18em;
       text-transform: uppercase;
       color: var(--dim);
     }
 
-    .next-row {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
-      min-width: 0;
-    }
-
     .next-title {
-      font-size: 13.5px;
-      font-weight: 700;
+      font-size: clamp(16px, 4.6vw, 20px);
+      font-weight: 800;
+      line-height: 1.2;
+      max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
     .next-meta {
-      font-size: 11px;
+      font-size: clamp(12px, 3.3vw, 13px);
       font-weight: 600;
       color: var(--muted);
       white-space: nowrap;
@@ -461,7 +458,7 @@
     @media (max-height: 680px) {
       .timer { font-size: clamp(64px, min(26vw, 19vh), 104px); }
       .phase-title { font-size: clamp(18px, 4.9vw, 23px); }
-      .next { padding: 7px 11px; }
+      .next-title { font-size: clamp(15px, 4.2vw, 18px); }
       .ctl { min-height: 56px; }
     }
 
@@ -522,23 +519,23 @@
       <div class="timer-wrap">
         <div class="timer" id="timer" role="timer" aria-live="off">00:00</div>
         <div class="timer-target" id="cadenceTarget"></div>
+
+        <!-- Step in corso: fa parte del blocco centrale del cronometro. -->
+        <section class="phase">
+          <h1 class="phase-title" id="stepTitle">Caricamento…</h1>
+          <p class="phase-cue" id="stepCue">Recupero i piani di allenamento.</p>
+        </section>
       </div>
 
       <div class="step-track" aria-hidden="true">
         <div class="step-fill" id="stepProgress"></div>
       </div>
 
-      <section class="phase">
-        <h1 class="phase-title" id="stepTitle">Caricamento…</h1>
-        <p class="phase-cue" id="stepCue">Recupero i piani di allenamento.</p>
-      </section>
-
+      <!-- Anteprima del prossimo step: occupa lo slot in basso. -->
       <section class="next" id="nextCard" aria-label="Prossimo step">
         <span class="next-eyebrow">Prossimo step</span>
-        <div class="next-row">
-          <strong class="next-title" id="nextTitle">—</strong>
-          <span class="next-meta" id="nextMeta"></span>
-        </div>
+        <strong class="next-title" id="nextTitle">—</strong>
+        <span class="next-meta" id="nextMeta"></span>
       </section>
     </main>
 
@@ -1074,6 +1071,7 @@
           dom.total.textContent = '00:00';
           dom.stepFill.style.width = '0%';
           dom.sessionFill.style.width = '0%';
+          dom.nextCard.hidden = true;
           dom.nextTitle.textContent = '\u2014';
           dom.nextMeta.textContent = '';
           return;
