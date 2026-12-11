@@ -144,6 +144,10 @@ guidata in cui dai un nome al piano e aggiungi gli step con durata (minuti e
 secondi), titolo e istruzione vocale. Puoi duplicare, riordinare ed eliminare gli
 step; il totale si aggiorna mentre scrivi.
 
+<div align="center">
+<img src="docs/screenshot-crea.png" width="300" alt="Procedura guidata: nome allenamento, step con durata, titolo e istruzione, totale aggiornato e pulsanti Scarica .md e Salva">
+</div>
+
 I piani creati così restano **solo su questo dispositivo**: vengono salvati in
 `localStorage`, compaiono in cima al menu con ✏️ e si possono modificare o
 eliminare dallo stesso pannello. Nessun dato lascia il telefono e non serve
